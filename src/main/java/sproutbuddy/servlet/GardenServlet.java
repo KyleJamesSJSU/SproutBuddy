@@ -11,8 +11,10 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 
+import sproutbuddy.dao.CareTaskDAO;
 import sproutbuddy.dao.UserDAO;
 import sproutbuddy.dao.UserPlantDAO;
+import sproutbuddy.model.CareTask;
 import sproutbuddy.model.User;
 import sproutbuddy.model.UserPlant;
 
@@ -23,11 +25,13 @@ public class GardenServlet extends HttpServlet {
 
     private UserPlantDAO userPlantDAO;
     private UserDAO userDAO;
+    private CareTaskDAO careTaskDAO;
 
     @Override
     public void init() {
         userPlantDAO = new UserPlantDAO();
         userDAO = new UserDAO();
+        careTaskDAO = new CareTaskDAO();
     }
 
     // =====================================
@@ -99,6 +103,19 @@ public class GardenServlet extends HttpServlet {
             
             // Pass the plants to the JSP
             request.setAttribute("plants", plants);
+
+            // Open care tasks (reminders) for the Reminders tab.
+            // If they cannot be loaded, the garden still opens.
+            List<CareTask> careTasks;
+
+            try {
+                careTasks = careTaskDAO.getOpenTasksForUser(user.getId());
+            } catch (Exception e) {
+                log("Error retrieving care reminders", e);
+                careTasks = new java.util.ArrayList<>();
+            }
+
+            request.setAttribute("careTasks", careTasks);
 
             request.getRequestDispatcher("/garden.jsp")
                    .forward(request, response);
