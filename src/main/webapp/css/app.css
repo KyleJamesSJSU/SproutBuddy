@@ -13,6 +13,11 @@
     --tint:     #E9FAF4;   /* seasons.css overrides these per season */
     --soft:     #F3F7F5;
     --ring:     rgba(0, 185, 139, 0.45);
+
+    /* defaults for the original (non-seasonal) look; seasons.css overrides these */
+    --accent:          var(--teal);
+    --on-primary:      #FFFFFF;
+    --primary-hover:   var(--teal-dark);
 }
  
 [hidden] { display: none !important; }
@@ -917,11 +922,76 @@ button { font-family: inherit; }
     box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
 }
 
-/* swatch colours: keep in sync with the --teal of each season in seasons.css */
-.swatch.spring { background: #C93C73; }
-.swatch.summer { background: #0B7F89; }
-.swatch.fall   { background: #B4501C; }
-.swatch.winter { background: #3A6FB0; }
-.swatch.auto   { background: conic-gradient(#C93C73 0 25%, #0B7F89 0 50%, #B4501C 0 75%, #3A6FB0 0); }
+/* swatch colours: keep in sync with --mint and --teal of each season in seasons.css */
+.swatch.spring { background: linear-gradient(135deg, #FDE6F1 50%, #CDB6F2 50%); }
+.swatch.summer { background: linear-gradient(135deg, #FFF4BD 50%, #B9E6A8 50%); }
+.swatch.fall   { background: linear-gradient(135deg, #FFE0C7 50%, #F4A9A3 50%); }
+.swatch.winter { background: linear-gradient(135deg, #DCEBFA 50%, #A9C9F2 50%); }
+.swatch.auto   { background: conic-gradient(#CDB6F2 0 25%, #B9E6A8 0 50%, #F4A9A3 0 75%, #A9C9F2 0); }
 
 .season-caption { margin: 0; text-align: center; }
+
+/* =====================================================
+   Pastel theme support
+   Pastel main colours need dark text, and small indicators
+   need a stronger colour (--accent) to stay visible.
+   ===================================================== */
+
+/* text on the pastel main colour */
+.btn:not(.btn-outline),
+.avatar-btn,
+.avatar-lg,
+.photo-edit,
+.pill,
+.tabs button[aria-selected="true"],
+.reminder.done .check-btn,
+.swipe-hint { color: var(--on-primary); }
+
+.btn:not(.btn-outline):hover,
+.btn:not(.btn-outline):focus-visible { background: var(--primary-hover); }
+
+/* links styled as buttons */
+a.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+}
+
+/* small indicators use the stronger accent colour */
+.dot.on                                    { background: var(--accent); }
+.progress > span                           { background: var(--accent); }
+.friend-week i.on                          { background: var(--accent); }
+.switch input:checked + .track             { background: var(--accent); }
+.check-btn                                 { border-color: var(--accent); }
+.cell.today                                { box-shadow: inset 0 0 0 2px var(--accent); }
+.season-opt input:checked + .season-card   { border-color: var(--accent); }
+.field input:focus                         { border-color: var(--accent); }
+.sheet .field input:focus                  { box-shadow: 0 0 0 3px var(--ring); }
+
+/* =====================================================
+   Reminders tab (task list shown right on the dashboard)
+   ===================================================== */
+
+.reminder-due { font-size: 0.8rem; color: var(--muted); }
+
+.reminder.overdue .reminder-due  { color: #B3261E; font-weight: 600; }
+.reminder.overdue .reminder-body { border-color: #E8A8A0; }
+
+.reminder-form { margin: 0; flex: 0 0 auto; }
+
+.mark-done {
+    height: 36px;
+    padding: 0 14px;
+    border: none;
+    border-radius: 999px;
+    background: var(--teal);
+    color: var(--on-primary);
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.mark-done:hover,
+.mark-done:focus-visible { background: var(--primary-hover); }

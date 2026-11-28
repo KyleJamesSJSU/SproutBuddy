@@ -37,6 +37,7 @@
     <meta charset="UTF-8">
     <meta name="viewport"
           content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#DDF7F0" data-seasonal>
     <title>Add Plant | SproutBuddy</title>
 
     <link rel="stylesheet"
@@ -70,6 +71,15 @@
             border-radius: 12px;
         }
 
+        .add-plant-content select {
+            height: 60px;
+            font: inherit;
+            font-size: 1rem;
+            color: var(--ink);
+            background: #FFFFFF;
+            border: 1px solid #111;
+        }
+
         .add-plant-actions {
             display: flex;
             gap: 12px;
@@ -84,7 +94,7 @@
 </head>
 
 <body>
-<main class="app-screen white">
+<main class="app-screen">
 
     <header class="topbar between">
         <a class="icon-btn"

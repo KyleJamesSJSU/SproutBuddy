@@ -6,6 +6,8 @@
 <%@ page import="java.util.Collections" %>
 <%@ page import="sproutbuddy.model.User" %>
 <%@ page import="sproutbuddy.model.UserPlant" %>
+<%@ page import="sproutbuddy.model.CareTask" %>
+<%@ page import="java.time.LocalDate" %>
 
 <%!
     // Escape database text before displaying it in HTML.
@@ -17,6 +19,12 @@
                     .replace(">", "&gt;")
                     .replace("\"", "&quot;")
                     .replace("'", "&#39;");
+    }
+
+    // "water" -> "Water"
+    private String taskLabel(String type) {
+        if (type == null || type.isEmpty()) return "";
+        return type.substring(0, 1).toUpperCase() + type.substring(1);
     }
 %>
 
@@ -42,6 +50,18 @@
     }
 
     String contextPath = request.getContextPath();
+
+    // Open care tasks (reminders) provided by GardenServlet.
+    @SuppressWarnings("unchecked")
+    List<CareTask> careTasks =
+        (List<CareTask>) request.getAttribute("careTasks");
+
+    if (careTasks == null) {
+        careTasks = new java.util.ArrayList<CareTask>();
+    }
+
+    String reminderCsrf = (String) request.getAttribute("csrfToken");
+    LocalDate today = LocalDate.now();
 %>
 
 <!DOCTYPE html>
@@ -297,20 +317,150 @@
              role="tabpanel"
              aria-labelledby="tab-reminders">
 
-            <div class="garden-tab-message">
+            <% if (careTasks.isEmpty()) { %>
 
-                <h2>Care Reminders</h2>
+                <div class="garden-tab-message">
 
-                <p>
-                    View your upcoming plant care tasks.
-                </p>
+                    <% if (plants.isEmpty()) { %>
 
-                <a class="btn"
-                   href="<%= contextPath %>/reminders">
-                    View Reminders
-                </a>
+                        <h2>No reminders yet</h2>
 
-            </div>
+                        <p>
+                            Add a plant to start getting
+                            care reminders.
+                        </p>
+
+                        <div class="garden-actions">
+                            <a class="btn"
+                               href="<%= contextPath %>/add-plant">
+                                Add a Plant
+                            </a>
+                        </div>
+
+                    <% } else { %>
+
+                        <h2>You&#39;re all caught up!</h2>
+
+                        <p>
+                            Your plants have no open reminders.
+                        </p>
+
+                    <% } %>
+
+                </div>
+
+            <% } else { %>
+
+                <div class="panel-head">
+                    <h2>Care reminders</h2>
+                    <p>
+                        <%= careTasks.size() %>
+                        <%= careTasks.size() == 1 ? "task" : "tasks" %>
+                        to do
+                    </p>
+                </div>
+
+                <div style="height: 14px;"></div>
+
+                <%
+                    String[] groupLabels = { "Overdue", "Due today", "Upcoming" };
+                    int lastGroup = -1;
+
+                    for (CareTask task : careTasks) {
+
+                        LocalDate due = task.getDueDate().toLocalDate();
+
+                        // 0 = overdue, 1 = due today, 2 = later
+                        int group = due.isBefore(today) ? 0
+                                  : (due.isEqual(today) ? 1 : 2);
+
+                        if (group != lastGroup) {
+                            if (lastGroup != -1) {
+                %>
+                </ul>
+                <%
+                            }
+                %>
+                <p class="list-label"><%= groupLabels[group] %></p>
+                <ul class="reminder-list">
+                <%
+                            lastGroup = group;
+                        }
+
+                        String dueText;
+                        if (group == 0) {
+                            dueText = "Overdue since " + due.format(
+                                java.time.format.DateTimeFormatter.ofPattern(
+                                    "MMM d", java.util.Locale.US));
+                        } else if (group == 1) {
+                            dueText = "Due today";
+                        } else {
+                            dueText = "Due " + due.format(
+                                java.time.format.DateTimeFormatter.ofPattern(
+                                    "MMM d", java.util.Locale.US));
+                        }
+
+                        boolean dropIcon =
+                            "water".equals(task.getTaskType())
+                            || "mist".equals(task.getTaskType());
+                %>
+
+                    <li class="reminder<%= group == 0 ? " overdue" : "" %>">
+                        <div class="reminder-body">
+
+                            <span class="task-icon" aria-hidden="true">
+                                <% if (dropIcon) { %>
+                                    <svg viewBox="0 0 24 24"><path d="M12 3S5.5 10.2 5.5 14.8a6.5 6.5 0 0 0 13 0C18.5 10.2 12 3 12 3z" fill="#4AA8F0"/></svg>
+                                <% } else { %>
+                                    <svg viewBox="0 0 24 24"><path d="M5 19C5 10 10 5 20 4c0 10-5 15-14 15z" fill="#6DB85F"/><path d="M5 19L13 11" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>
+                                <% } %>
+                            </span>
+
+                            <span class="reminder-text">
+                                <strong><%= escapeHtml(taskLabel(task.getTaskType())) %></strong>
+                                <span>
+                                    <%= escapeHtml(task.getNickname()) %>
+                                    &middot;
+                                    <%= escapeHtml(task.getCommonName()) %>
+                                </span>
+                                <span class="reminder-due">
+                                    Every <%= task.getIntervalDays() %>
+                                    <%= task.getIntervalDays() == 1 ? "day" : "days" %>
+                                    &middot;
+                                    <%= dueText %>
+                                </span>
+                            </span>
+
+                            <form class="reminder-form"
+                                  method="post"
+                                  action="<%= contextPath %>/reminders">
+
+                                <input type="hidden"
+                                       name="taskId"
+                                       value="<%= task.getTaskId() %>">
+
+                                <input type="hidden"
+                                       name="csrfToken"
+                                       value="<%= escapeHtml(reminderCsrf) %>">
+
+                                <button type="submit"
+                                        class="mark-done"
+                                        aria-label="Mark done: <%= escapeHtml(taskLabel(task.getTaskType())) %> for <%= escapeHtml(task.getNickname()) %>">
+                                    Done
+                                </button>
+
+                            </form>
+
+                        </div>
+                    </li>
+
+                <% } %>
+
+                <% if (lastGroup != -1) { %>
+                </ul>
+                <% } %>
+
+            <% } %>
 
         </div>
 

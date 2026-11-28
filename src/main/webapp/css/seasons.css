@@ -1,59 +1,77 @@
 /* =====================================================
    SproutBuddy – seasons.css
-   Seasonal colour themes for the app screens (dashboard,
-   plant profile, add plant). js/theme.js sets
-   <html data-season="spring|summer|fall|winter">.
+   Pastel seasonal colour themes for the app screens
+   (dashboard, plant profile, add plant).
+   js/theme.js sets <html data-season="spring|summer|fall|winter">.
 
    The log-in and sign-up pages never load this file, so
    they look the same all year.
 
    Each season overrides the same variables:
-     --mint       screen background
-     --teal       buttons, active tab, highlights
-     --teal-dark  hover + accent text
-     --tint       light highlight (today in the calendar, selected options)
-     --soft       very light panel background
-     --line       soft borders
-     --ring       keyboard-focus outline
-   (White text on --teal passes contrast in every season.)
+     --mint          screen background (pastel)
+     --teal          main pastel colour: buttons, active tab, pills
+     --primary-hover slightly deeper pastel for button hover
+     --on-primary    dark text colour used ON the pastel main colour
+     --accent        stronger colour for small indicators
+                     (selected dot, progress bar, focus border)
+     --teal-dark     deep colour for accent TEXT and icons
+     --tint          very light highlight (today in the calendar)
+     --soft          very light panel background
+     --line          soft borders
+     --ring          keyboard-focus outline
+
+   Spring = pink + purple     Summer = yellow + green
+   Fall   = red + orange      Winter = blues
    ===================================================== */
 
 html[data-season="spring"] {
-    --mint:      #FBE8F0;
-    --teal:      #C93C73;
-    --teal-dark: #A12C59;
-    --tint:      #FFF1F6;
-    --soft:      #FCF3F7;
-    --line:      #F0CADA;
-    --ring:      rgba(201, 60, 115, 0.40);
+    --mint:          #FDE6F1;
+    --teal:          #CDB6F2;
+    --primary-hover: #BEA3EB;
+    --on-primary:    #2E1A4E;
+    --accent:        #9B72DB;
+    --teal-dark:     #6A3FB5;
+    --tint:          #F4EBFD;
+    --soft:          #FFF3F9;
+    --line:          #EBCDE0;
+    --ring:          rgba(138, 99, 208, 0.45);
 }
 
 html[data-season="summer"] {
-    --mint:      #FFF3C4;
-    --teal:      #0B7F89;
-    --teal-dark: #086068;
-    --tint:      #FFF9DE;
-    --soft:      #FFFBEA;
-    --line:      #EBDDA0;
-    --ring:      rgba(11, 127, 137, 0.40);
+    --mint:          #FFF4BD;
+    --teal:          #B9E6A8;
+    --primary-hover: #A6DB93;
+    --on-primary:    #1F4521;
+    --accent:        #6DB85F;
+    --teal-dark:     #3A7A35;
+    --tint:          #EDF8E3;
+    --soft:          #FFFBE3;
+    --line:          #E6DDA0;
+    --ring:          rgba(86, 160, 76, 0.45);
 }
 
 html[data-season="fall"] {
-    --mint:      #FCE6D0;
-    --teal:      #B4501C;
-    --teal-dark: #8E3C12;
-    --tint:      #FFF2E5;
-    --soft:      #FFF7EF;
-    --line:      #EDCDB0;
-    --ring:      rgba(180, 80, 28, 0.40);
+    --mint:          #FFE0C7;
+    --teal:          #F4A9A3;
+    --primary-hover: #EC958F;
+    --on-primary:    #5A1A17;
+    --accent:        #E0766B;
+    --teal-dark:     #B23A2F;
+    --tint:          #FFEBDD;
+    --soft:          #FFF3EA;
+    --line:          #F2C9AE;
+    --ring:          rgba(214, 92, 76, 0.45);
 }
 
 html[data-season="winter"] {
-    --mint:      #E3EEFA;
-    --teal:      #3A6FB0;
-    --teal-dark: #27538A;
-    --tint:      #F0F6FD;
-    --soft:      #F5F9FD;
-    --line:      #C5D6EA;
-    --ring:      rgba(58, 111, 176, 0.40);
+    --mint:          #DCEBFA;
+    --teal:          #A9C9F2;
+    --primary-hover: #96BBEB;
+    --on-primary:    #14304F;
+    --accent:        #5B93D6;
+    --teal-dark:     #2C5C9A;
+    --tint:          #EAF3FD;
+    --soft:          #F4F8FE;
+    --line:          #BDD2EA;
+    --ring:          rgba(60, 110, 180, 0.45);
 }
