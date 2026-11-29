@@ -204,6 +204,33 @@ public class UserPlantDAO {
             return null;
         }
     }
+
+    private java.sql.Date getOptionalDate(ResultSet rs, String column)
+            throws SQLException {
+        try {
+            return rs.getDate(column);
+        } catch (SQLException e) {
+            return null;
+        }
+    }
+
+    private Integer getOptionalInteger(ResultSet rs, String column)
+            throws SQLException {
+        try {
+            return (Integer) rs.getObject(column);
+        } catch (SQLException e) {
+            return null;
+        }
+    }
+
+    private String getOptionalString(ResultSet rs, String column)
+            throws SQLException {
+        try {
+            return rs.getString(column);
+        } catch (SQLException e) {
+            return null;
+        }
+    }
     
 
 	/**

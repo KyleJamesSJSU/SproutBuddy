@@ -117,6 +117,17 @@ public class PlantProfileServlet extends HttpServlet {
 	         );
 
             
+
+	         // Retrieve open reminders for this specific plant.
+	         request.setAttribute(
+	             "plantReminders",
+	             careTaskDAO.getOpenTasksForPlant(
+	                 plantId,
+	                 userId
+	             )
+	         );
+
+            
          // Create a CSRF token once per authenticated session.
             String csrfToken = (String) session.getAttribute("csrfToken");
 
