@@ -260,8 +260,10 @@ FROM plant_species WHERE common_name = 'Monstera';
 -- =====================================================
  
 INSERT INTO users (username, email, password_hash)
-VALUES ('testuser', 'testuser@example.com', 'ypC+laRiAYUqoR2BSbab5w==:gZztPNPyhEVb1Xdyofnu/OEySloLp1N2JCovjYtAGMs='); 
--- username testuser and password password123.
+VALUES
+    ('testuser', 'testuser@example.com', 'ypC+laRiAYUqoR2BSbab5w==:gZztPNPyhEVb1Xdyofnu/OEySloLp1N2JCovjYtAGMs='),
+    ('frienduser', 'frienduser@example.com', 'ypC+laRiAYUqoR2BSbab5w==:gZztPNPyhEVb1Xdyofnu/OEySloLp1N2JCovjYtAGMs=');
+-- Sample account password: password123.
  
 INSERT INTO user_plants (user_id, species_id, nickname, date_added, location)
 VALUES
