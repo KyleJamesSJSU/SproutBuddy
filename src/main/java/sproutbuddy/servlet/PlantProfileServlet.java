@@ -11,6 +11,7 @@ import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 
 import sproutbuddy.dao.UserPlantDAO;
+import sproutbuddy.dao.CareTaskDAO;
 import sproutbuddy.model.User;
 import sproutbuddy.model.UserPlant;
 
@@ -19,11 +20,25 @@ public class PlantProfileServlet extends HttpServlet {
 
     private static final long serialVersionUID = 1L;
 
+    // Allowed sunshine / water labels (must match the choices in
+    // plantProfile.jsp).
+    private static final java.util.List<String> LIGHT_CHOICES =
+        java.util.Arrays.asList(
+            "Low light",
+            "Low to bright indirect light",
+            "Bright indirect light",
+            "Direct sunlight");
+
+    private static final java.util.List<String> WATER_CHOICES =
+        java.util.Arrays.asList("Low", "Moderate", "High");
+
     private UserPlantDAO userPlantDAO;
+    private CareTaskDAO careTaskDAO;
 
     @Override
     public void init() {
         userPlantDAO = new UserPlantDAO();
+        careTaskDAO = new CareTaskDAO();
     }
 
     // =====================================
@@ -80,6 +95,27 @@ public class PlantProfileServlet extends HttpServlet {
             }
 
             request.setAttribute("plant", plant);
+
+            // Calendar data (open + completed tasks). If this cannot be
+            // loaded the profile still opens, just without marks.
+            try {
+                request.setAttribute(
+                    "plantCalendar",
+                    careTaskDAO.getCalendarEntriesForPlant(plantId, userId));
+            } catch (Exception e) {
+                log("Error retrieving plant calendar", e);
+            }
+            
+
+	         // Retrieve open reminders for this specific plant.
+	         request.setAttribute(
+	             "plantReminders",
+	             careTaskDAO.getOpenTasksForPlant(
+	                 plantId,
+	                 userId
+	             )
+	         );
+
             
          // Create a CSRF token once per authenticated session.
             String csrfToken = (String) session.getAttribute("csrfToken");
@@ -216,6 +252,33 @@ public class PlantProfileServlet extends HttpServlet {
                         userId,
                         location,
                         notes);
+
+            // =====================================
+            // UPDATE SUNSHINE AND WATER LABELS
+            // =====================================
+            } else if ("updateCare".equals(action)) {
+
+                String light = request.getParameter("light");
+                String water = request.getParameter("water");
+
+                // Empty means "use the species default".
+                light = light == null ? "" : light.trim();
+                water = water == null ? "" : water.trim();
+
+                if ((!light.isEmpty() && !LIGHT_CHOICES.contains(light)) ||
+                        (!water.isEmpty() && !WATER_CHOICES.contains(water))) {
+
+                    response.sendError(
+                            HttpServletResponse.SC_BAD_REQUEST,
+                            "Invalid sunshine or water choice.");
+                    return;
+                }
+
+                updated = userPlantDAO.updatePlantCare(
+                        plantId,
+                        userId,
+                        light.isEmpty() ? null : light,
+                        water.isEmpty() ? null : water);
 
             } else {
 

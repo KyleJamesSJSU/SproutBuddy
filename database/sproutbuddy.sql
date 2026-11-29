@@ -33,6 +33,20 @@ CREATE TABLE users (
     email VARCHAR(100) NOT NULL UNIQUE,
     password_hash VARCHAR(255) NOT NULL
 ) ENGINE=InnoDB;
+
+CREATE TABLE friend_connections (
+    user_id INT NOT NULL,
+    friend_id INT NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (user_id, friend_id),
+    CONSTRAINT chk_friend_connection_order CHECK (user_id < friend_id),
+    FOREIGN KEY (user_id)
+        REFERENCES users(user_id)
+        ON DELETE CASCADE,
+    FOREIGN KEY (friend_id)
+        REFERENCES users(user_id)
+        ON DELETE CASCADE
+) ENGINE=InnoDB;
  
  
 -- =====================================================
@@ -81,6 +95,11 @@ CREATE TABLE user_plants (
     date_added DATE NOT NULL DEFAULT (CURRENT_DATE),
     location VARCHAR(100),
     photo VARCHAR(255),
+    watering_interval_days INT,
+    last_watered DATE,
+    notes TEXT,
+    light_override VARCHAR(50) NULL,   -- optional per-plant sunshine label
+    water_override VARCHAR(50) NULL,   -- optional per-plant water label
  
     FOREIGN KEY (user_id)
         REFERENCES users(user_id)
@@ -243,8 +262,10 @@ FROM plant_species WHERE common_name = 'Monstera';
 -- =====================================================
  
 INSERT INTO users (username, email, password_hash)
-VALUES ('testuser', 'testuser@example.com', 'ypC+laRiAYUqoR2BSbab5w==:gZztPNPyhEVb1Xdyofnu/OEySloLp1N2JCovjYtAGMs='); 
--- username testuser and password password123.
+VALUES
+    ('testuser', 'testuser@example.com', 'ypC+laRiAYUqoR2BSbab5w==:gZztPNPyhEVb1Xdyofnu/OEySloLp1N2JCovjYtAGMs='),
+    ('frienduser', 'frienduser@example.com', 'ypC+laRiAYUqoR2BSbab5w==:gZztPNPyhEVb1Xdyofnu/OEySloLp1N2JCovjYtAGMs=');
+-- Sample account password: password123.
  
 INSERT INTO user_plants (user_id, species_id, nickname, date_added, location)
 VALUES

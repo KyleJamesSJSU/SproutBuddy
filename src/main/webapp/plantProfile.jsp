@@ -2,6 +2,11 @@
 <%@ page contentType="text/html; charset=UTF-8"
          pageEncoding="UTF-8" %>
 
+<%@ page import="java.util.List" %>
+<%@ page import="sproutbuddy.model.CareTask" %>
+<%@ page import="java.time.LocalDate" %>
+
+
 <%!
     // Escape database text before displaying it in HTML
     private String escapeHtml(String value) {
@@ -29,6 +34,21 @@
         return;
     }
 %>
+
+<%
+    @SuppressWarnings("unchecked")
+    List<CareTask> plantReminders =
+        (List<CareTask>)
+            request.getAttribute("plantReminders");
+
+    LocalDate today = LocalDate.now();
+
+    // Every care task for this plant (open + completed), for the calendar.
+    @SuppressWarnings("unchecked")
+    List<String[]> plantCalendar =
+        (List<String[]>) request.getAttribute("plantCalendar");
+%>
+
 
 <!DOCTYPE html>
 <html lang="en">
@@ -94,9 +114,57 @@
         }
 
         #edit-name,
-        #edit-details {
+        #edit-details,
+        #edit-care {
             cursor: pointer;
             vertical-align: middle;
+        }
+
+        /* Sunshine / water edit form */
+        #care-form[hidden],
+        #care-display[hidden] {
+            display: none !important;
+        }
+
+        #care-form {
+            margin: 16px auto 24px;
+            max-width: 320px;
+        }
+
+        #care-form .field {
+            margin-bottom: 18px;
+        }
+
+        #care-form .field label {
+            font-size: 0.95rem;
+            margin-bottom: 6px;
+        }
+
+        #care-form select {
+            width: 100%;
+            height: 48px;
+            padding: 0 20px;
+            font: inherit;
+            font-size: 1rem;
+            color: var(--ink);
+            background: #FFFFFF;
+            border: 1px solid #111;
+            border-radius: 999px;
+        }
+
+        #care-form select:focus {
+            outline: none;
+            border-color: var(--teal);
+            box-shadow: 0 0 0 3px var(--ring);
+        }
+
+        #care-form .form-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        #care-form .form-actions button {
+            flex: 1;
         }
 
         #plant-name {
@@ -151,6 +219,19 @@
                     type="button"
                     aria-label="Account"
                     disabled>
+                <%
+                    Object sessionUser = session.getAttribute("user");
+                    String avatarLetter = "?";
+
+                    if (sessionUser instanceof sproutbuddy.model.User) {
+                        String uname =
+                            ((sproutbuddy.model.User) sessionUser).getUsername();
+
+                        if (uname != null && !uname.isEmpty()) {
+                            avatarLetter = uname.substring(0, 1).toUpperCase();
+                        }
+                    }
+                %><%= escapeHtml(avatarLetter) %>
             </button>
 
         </div>
@@ -180,7 +261,7 @@
                     aria-controls="rename-form"
                     aria-expanded="false"
                     title="Edit plant name">
-                    &#9998;
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
                 </button>
 
             </h1>
@@ -245,15 +326,19 @@
             <div class="photo-wrap">
 
                 <div id="photo-slot">
-                    <span aria-label="Plant photo placeholder">
-                        &#127793;
-                    </span>
+                    <div class="photo">
+                        <div class="placeholder"
+                             role="img"
+                             aria-label="Plant photo placeholder">
+                            <svg viewBox="0 0 24 18" shape-rendering="crispEdges" aria-hidden="true"><g fill="#B8E62A"><rect x="4" y="0" width="6" height="1"/><rect x="14" y="0" width="6" height="1"/></g><g fill="#8FD43A"><rect x="2" y="1" width="9" height="1"/><rect x="13" y="1" width="9" height="1"/></g><g fill="#5FB83A"><rect x="3" y="2" width="8" height="1"/><rect x="13" y="2" width="8" height="1"/></g><rect x="11" y="2" width="2" height="12" fill="#3E9E3A"/><g fill="#B8E62A"><rect x="7" y="13" width="10" height="1"/><rect x="5" y="14" width="14" height="1"/><rect x="4" y="15" width="16" height="1"/><rect x="5" y="16" width="14" height="1"/><rect x="7" y="17" width="10" height="1"/></g></svg>
+                        </div>
+                    </div>
                 </div>
 
                 <label class="photo-edit"
-                       title="Change photo">
+                       title="Photo upload coming soon">
 
-                    <span id="camera-icon"></span>
+                    <span id="camera-icon" style="display:contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span>
 
                     <input type="file"
                            id="photo-input"
@@ -288,9 +373,8 @@
 
                 <button type="button"
                         id="cal-prev"
-                        aria-label="Previous month"
-                        disabled>
-                    &#8592;
+                        aria-label="Previous month">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
                 </button>
 
                 <strong id="cal-title">
@@ -299,16 +383,13 @@
 
                 <button type="button"
                         id="cal-next"
-                        aria-label="Next month"
-                        disabled>
-                    &#8594;
+                        aria-label="Next month">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
                 </button>
 
             </div>
 
-            <div class="calendar" id="calendar">
-                <!-- Will use care_tasks later -->
-            </div>
+            <div class="calendar" id="calendar"></div>
 
             <div class="legend" id="legend"></div>
 
@@ -320,7 +401,32 @@
 
         <section class="section">
 
-            <span class="pill">Plant Details</span>
+            <div class="section-head">
+
+                <span class="pill">Plant Details</span>
+
+                <button
+                    type="button"
+                    class="edit-btn"
+                    id="edit-care"
+                    aria-label="Edit sunshine and water"
+                    aria-controls="care-form"
+                    aria-expanded="false"
+                    title="Edit sunshine and water">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
+                </button>
+
+            </div>
+
+            <div id="care-display">
+
+            <%
+                String lightLabel = plant.getLightOverride();
+
+                if (lightLabel == null || lightLabel.trim().isEmpty()) {
+                    lightLabel = plant.getSpecies().getLightRequirement();
+                }
+            %>
 
             <!-- Sunshine -->
             <div class="detail">
@@ -328,9 +434,7 @@
                 <p class="detail-label">Sunshine</p>
 
                 <span class="detail-pill sun">
-                    <%= escapeHtml(
-                        plant.getSpecies().getLightRequirement()
-                    ) %>
+                    <%= escapeHtml(lightLabel) %>
                 </span>
 
             </div>
@@ -346,7 +450,16 @@
                         Integer interval =
                             plant.getWateringIntervalDays();
 
-                        if (interval != null && interval > 0) {
+                        String waterOverride = plant.getWaterOverride();
+
+                        if (waterOverride != null
+                                && !waterOverride.trim().isEmpty()) {
+                    %>
+
+                        <%= escapeHtml(waterOverride) %>
+
+                    <%
+                        } else if (interval != null && interval > 0) {
                     %>
 
                         Every <%= interval %> days
@@ -367,7 +480,178 @@
 
             </div>
 
+            </div><%-- /#care-display --%>
+
+            <!-- EDIT SUNSHINE AND WATER FORM -->
+            <form
+                id="care-form"
+                action="<%= request.getContextPath() %>/plant-profile"
+                method="post"
+                class="sheet-form"
+                hidden>
+
+                <input type="hidden" name="id"
+                       value="<%= plant.getPlantId() %>">
+
+                <input type="hidden" name="action" value="updateCare">
+
+                <%
+                    String[] lightChoices = {
+                        "Low light",
+                        "Low to bright indirect light",
+                        "Bright indirect light",
+                        "Direct sunlight"
+                    };
+
+                    String[] waterChoices = { "Low", "Moderate", "High" };
+
+                    String savedLight = plant.getLightOverride();
+                    String savedWater = plant.getWaterOverride();
+                %>
+
+                <div class="field">
+
+                    <label for="care-light">Sunshine</label>
+
+                    <select id="care-light" name="light">
+
+                        <option value="">
+                            Plant default
+                            (<%= escapeHtml(plant.getSpecies().getLightRequirement()) %>)
+                        </option>
+
+                        <% for (String choice : lightChoices) { %>
+                            <option value="<%= escapeHtml(choice) %>"
+                                <%= choice.equals(savedLight) ? "selected" : "" %>>
+                                <%= escapeHtml(choice) %>
+                            </option>
+                        <% } %>
+
+                    </select>
+
+                </div>
+
+                <div class="field">
+
+                    <label for="care-water">Water</label>
+
+                    <select id="care-water" name="water">
+
+                        <option value="">
+                            Plant default
+                            (<%= escapeHtml(plant.getSpecies().getWaterRequirement()) %>)
+                        </option>
+
+                        <% for (String choice : waterChoices) { %>
+                            <option value="<%= escapeHtml(choice) %>"
+                                <%= choice.equals(savedWater) ? "selected" : "" %>>
+                                <%= escapeHtml(choice) %>
+                            </option>
+                        <% } %>
+
+                    </select>
+
+                </div>
+
+                <div class="form-actions">
+
+                    <button type="button" class="btn" id="cancel-care">
+                        Cancel
+                    </button>
+
+                    <button type="submit" class="btn">
+                        Save Changes
+                    </button>
+
+                </div>
+
+            </form>
+
         </section>
+
+		
+		<!-- =====================================
+		     PLANT-SPECIFIC CARE REMINDERS
+		     ===================================== -->
+		
+		<section class="section">
+		
+		    <div class="section-head">
+		        <span class="pill">Care Reminders</span>
+		    </div>
+		
+		    <% if (plantReminders == null ||
+		           plantReminders.isEmpty()) { %>
+		
+		        <div class="detail">
+		            <p>
+		                No upcoming care reminders for this plant.
+		            </p>
+		        </div>
+		
+		    <% } else { %>
+		
+		        <% for (CareTask task : plantReminders) {
+		
+		            LocalDate dueDate =
+		                task.getDueDate().toLocalDate();
+		
+		            boolean overdue = dueDate.isBefore(today);
+		            boolean dueToday = dueDate.isEqual(today);
+		
+		            String taskName = task.getTaskType();
+		
+		            String displayName =
+		                taskName.substring(0, 1).toUpperCase()
+		                + taskName.substring(1);
+		        %>
+		
+		            <div class="detail reminder-row">
+		
+		                <div>
+		                    <p class="detail-label">
+		                        <%= escapeHtml(displayName) %>
+		                    </p>
+		
+		                    <p>
+		                        Due: <%= dueDate %>
+		                    </p>
+		
+		                    <p>
+		                        Every <%= task.getIntervalDays() %> days
+		                    </p>
+		                </div>
+		
+		                <% if (overdue) { %>
+		
+		                    <span class="detail-pill"
+		                          style="background:#ffe5e5;color:#a33;">
+		                        Overdue
+		                    </span>
+		
+		                <% } else if (dueToday) { %>
+		
+		                    <span class="detail-pill water">
+		                        Due Today
+		                    </span>
+		
+		                <% } else { %>
+		
+		                    <span class="detail-pill sun">
+		                        Upcoming
+		                    </span>
+		
+		                <% } %>
+		
+		            </div>
+		
+		        <% } %>
+		
+		    <% } %>
+		
+		</section>
+
+
 
         <!-- =====================================
              CARE INSTRUCTIONS
@@ -407,7 +691,7 @@
                     aria-controls="details-form"
                     aria-expanded="false"
                     title="Edit location and notes">
-                    &#9998;
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
                 </button>
 
             </div>
@@ -666,6 +950,213 @@ document.addEventListener("DOMContentLoaded", function () {
 	 });
 
 
+});
+</script>
+
+<!-- =====================================
+     JAVASCRIPT: SUNSHINE / WATER EDITING + CARE CALENDAR
+     ===================================== -->
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    // =====================================
+    // Edit sunshine and water
+    // =====================================
+
+    const careButton  = document.getElementById("edit-care");
+    const careForm    = document.getElementById("care-form");
+    const careDisplay = document.getElementById("care-display");
+    const cancelCare  = document.getElementById("cancel-care");
+
+    careButton.addEventListener("click", function () {
+        careForm.hidden = false;
+        careDisplay.hidden = true;
+        careButton.setAttribute("aria-expanded", "true");
+        document.getElementById("care-light").focus();
+    });
+
+    cancelCare.addEventListener("click", function () {
+        careForm.reset();
+        careForm.hidden = true;
+        careDisplay.hidden = false;
+        careButton.setAttribute("aria-expanded", "false");
+        careButton.focus();
+    });
+
+    // =====================================
+    // Care calendar (completed + upcoming tasks)
+    // =====================================
+
+    // Every care task for this plant: t = type, d = due date,
+    // c = day it was completed ("" if still open).
+    const CARE_DATA = [
+<%
+    if (plantCalendar != null) {
+        for (int i = 0; i < plantCalendar.size(); i++) {
+            String[] row = plantCalendar.get(i);
+%>
+        { t: "<%= escapeHtml(row[0]) %>", d: "<%= escapeHtml(row[1]) %>", c: "<%= escapeHtml(row[2]) %>" }<%= i < plantCalendar.size() - 1 ? "," : "" %>
+<%
+        }
+    }
+%>
+    ];
+
+    const MONTHS = ["January", "February", "March", "April", "May",
+                    "June", "July", "August", "September", "October",
+                    "November", "December"];
+
+    const DROP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3S5.5 10.2 5.5 14.8a6.5 6.5 0 0 0 13 0C18.5 10.2 12 3 12 3z" fill="#4AA8F0"/><path d="M9 15a3.2 3.2 0 0 0 2.6 3.1" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".7"/></svg>';
+    const LEAF = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19C5 10 10 5 20 4c0 10-5 15-14 15z" fill="#6DB85F"/><path d="M5 19L13 11" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>';
+    const MISSED = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16M20 4L4 20" stroke="#F29B92" stroke-width="3" stroke-linecap="round"/></svg>';
+
+    function iconFor(type) {
+        return (type === "water" || type === "mist") ? DROP : LEAF;
+    }
+
+    function pad(n) { return (n < 10 ? "0" : "") + n; }
+
+    function fmt(date) {
+        return date.getFullYear() + "-" + pad(date.getMonth() + 1) +
+               "-" + pad(date.getDate());
+    }
+
+    function unique(list) {
+        return list.filter(function (v, i) { return list.indexOf(v) === i; });
+    }
+
+    // Index the tasks by day.
+    const doneOn = {};   // day -> task types completed that day
+    const dueOn  = {};   // day -> open task types due that day
+
+    CARE_DATA.forEach(function (task) {
+        if (task.c) {
+            (doneOn[task.c] = doneOn[task.c] || []).push(task.t);
+        } else {
+            (dueOn[task.d] = dueOn[task.d] || []).push(task.t);
+        }
+    });
+
+    const now = new Date();
+    const todayStr = fmt(now);
+    const view = { y: now.getFullYear(), m: now.getMonth() };
+
+    function addMark(box, svg, extraClass) {
+        const span = document.createElement("span");
+        span.style.display = "contents";
+        if (extraClass) span.className = extraClass;
+        span.innerHTML = svg;   // constant icons only, no user text
+        box.appendChild(span);
+    }
+
+    function renderCalendar() {
+
+        const cal = document.getElementById("calendar");
+        cal.replaceChildren();
+
+        document.getElementById("cal-title").textContent =
+            MONTHS[view.m] + " " + view.y;
+
+        ["S", "M", "T", "W", "T", "F", "S"].forEach(function (letter) {
+            const dow = document.createElement("div");
+            dow.className = "dow";
+            dow.textContent = letter;
+            cal.appendChild(dow);
+        });
+
+        const first = new Date(view.y, view.m, 1);
+        const last  = new Date(view.y, view.m + 1, 0);
+
+        const start = new Date(first);
+        start.setDate(1 - first.getDay());
+
+        const end = new Date(last);
+        end.setDate(last.getDate() + (6 - last.getDay()));
+
+        for (const d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+
+            const ds  = fmt(d);
+            const out = d.getMonth() !== view.m;
+
+            const cell = document.createElement("div");
+            cell.className = "cell" + (out ? " out" : "") +
+                             (ds === todayStr ? " today" : "");
+
+            const num = document.createElement("span");
+            num.className = "num";
+            num.textContent = String(d.getDate());
+            cell.appendChild(num);
+
+            if (!out) {
+
+                const done = unique(doneOn[ds] || []);
+                const due  = unique(dueOn[ds] || []);
+                const overdue = due.length > 0 && ds < todayStr;
+
+                const marks = document.createElement("div");
+                marks.className = "marks";
+
+                done.forEach(function (type) { addMark(marks, iconFor(type)); });
+
+                if (overdue) {
+                    addMark(marks, MISSED, "big");
+                    marks.classList.add("big");
+                } else {
+                    due.forEach(function (type) {
+                        addMark(marks, iconFor(type), "ghost");
+                    });
+                }
+
+                let label = "nothing scheduled";
+                if (done.length) label = "care completed";
+                else if (overdue) label = "care missed";
+                else if (due.length) label = "care due";
+
+                cell.setAttribute("role", "img");
+                cell.setAttribute("aria-label",
+                    MONTHS[d.getMonth()] + " " + d.getDate() + ": " + label);
+
+                cell.appendChild(marks);
+            }
+
+            cal.appendChild(cell);
+        }
+    }
+
+    // Legend under the calendar
+    (function () {
+        const legend = document.getElementById("legend");
+
+        function item(svg, text, ghost) {
+            const span = document.createElement("span");
+            const icon = document.createElement("span");
+            icon.style.display = "inline-flex";
+            if (ghost) icon.style.opacity = "0.35";
+            icon.innerHTML = svg;
+            span.appendChild(icon);
+            span.appendChild(document.createTextNode(" " + text));
+            return span;
+        }
+
+        legend.appendChild(item(DROP + LEAF, "done"));
+        legend.appendChild(item(DROP, "upcoming", true));
+        legend.appendChild(item(MISSED, "missed"));
+    })();
+
+    document.getElementById("cal-prev").addEventListener("click", function () {
+        view.m--;
+        if (view.m < 0) { view.m = 11; view.y--; }
+        renderCalendar();
+    });
+
+    document.getElementById("cal-next").addEventListener("click", function () {
+        view.m++;
+        if (view.m > 11) { view.m = 0; view.y++; }
+        renderCalendar();
+    });
+
+    renderCalendar();
 });
 </script>
 
