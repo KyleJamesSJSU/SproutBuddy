@@ -90,6 +90,7 @@ public class FriendsServlet extends HttpServlet {
                         "User not found.");
                 return;
             }
+            int streakDays = friendDAO.getStreakDays(friendId);
             if (!friendDAO.addFriend(user.getId(), friendId)) {
                 sendError(response, HttpServletResponse.SC_CONFLICT,
                         "This user is already connected.");
@@ -101,7 +102,7 @@ public class FriendsServlet extends HttpServlet {
             response.getWriter().write(
                     "{\"id\":" + friendId + ",\"username\":\""
                     + jsonEscape(friend.getUsername())
-                    + "\"}");
+                    + "\",\"streakDays\":" + streakDays + "}");
         } catch (IllegalArgumentException e) {
             sendError(response, HttpServletResponse.SC_BAD_REQUEST,
                     e.getMessage());

@@ -480,7 +480,7 @@
                     <h2>Friends’ streaks</h2>
                 </div>
 
-                <p>Plant care over the last 7 days</p>
+                <p>Consecutive days completing plant care</p>
                 <div class="friend-action-row">
                     <button class="friend-add-main"
                             id="friend-add-button"
@@ -512,9 +512,10 @@
                             </div>
                             <div class="friend-main">
                                 <div class="friend-name"><%= escapeHtml(friend.getUsername()) %></div>
-                                <div class="friend-last">Connected SproutBuddy user</div>
+                                <div class="friend-last">Current plant-care streak</div>
                             </div>
-                            <span class="streak-badge">Connected</span>
+                            <span class="streak-badge"><%= friend.getStreakDays() %>
+                                <%= friend.getStreakDays() == 1 ? "day" : "days" %> streak</span>
                         </li>
                     <% } %>
                 </ul>
@@ -765,12 +766,16 @@ document.addEventListener("DOMContentLoaded", function () {
         name.textContent = user.username;
         const description = document.createElement("div");
         description.className = "friend-last";
-        description.textContent = "Connected SproutBuddy user";
+        description.textContent = "Current plant-care streak";
         main.append(name, description);
 
         const badge = document.createElement("span");
         badge.className = "streak-badge";
-        badge.textContent = "Connected";
+        const streakDays = Number.isInteger(user.streakDays)
+            ? user.streakDays
+            : 0;
+        badge.textContent = streakDays + " day"
+            + (streakDays === 1 ? "" : "s") + " streak";
 
         item.append(avatar, main, badge);
         friendList.append(item);

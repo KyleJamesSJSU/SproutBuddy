@@ -27,12 +27,14 @@ public class GardenServlet extends HttpServlet {
     private UserPlantDAO userPlantDAO;
     private UserDAO userDAO;
     private CareTaskDAO careTaskDAO;
+    private FriendDAO friendDAO;
 
     @Override
     public void init() {
         userPlantDAO = new UserPlantDAO();
         userDAO = new UserDAO();
         careTaskDAO = new CareTaskDAO();
+        friendDAO = new FriendDAO();
     }
 
     // =====================================
