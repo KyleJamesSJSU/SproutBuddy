@@ -5,7 +5,6 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.util.ArrayList;
 import java.util.List;
-
 import sproutbuddy.model.CareTask;
 import sproutbuddy.util.DBConnection;
 
@@ -104,5 +103,46 @@ public class CareTaskDAO {
 	    }
 	
 	    return tasks;
+	}
+
+	/**
+	 * Every care task for one plant (open and completed), for the
+	 * plant profile calendar. Each row is
+	 * {taskType, dueDate, completedDate} as yyyy-MM-dd text;
+	 * completedDate is "" while the task is still open.
+	 *
+	 * Verifies plant ownership using the authenticated user ID.
+	 */
+	public List<String[]> getCalendarEntriesForPlant(
+	        int plantId, int userId) throws Exception {
+
+	    List<String[]> entries = new ArrayList<>();
+
+	    String sql =
+	        "SELECT t.task_type, t.due_date, DATE(t.completed_at) AS done_on "
+	      + "FROM care_tasks t "
+	      + "JOIN user_plants p ON p.plant_id = t.plant_id "
+	      + "WHERE t.plant_id = ? AND p.user_id = ? "
+	      + "ORDER BY t.due_date, t.task_type";
+
+	    try (Connection con = DBConnection.getConnection();
+	         PreparedStatement stmt = con.prepareStatement(sql)) {
+
+	        stmt.setInt(1, plantId);
+	        stmt.setInt(2, userId);
+
+	        try (ResultSet rs = stmt.executeQuery()) {
+	            while (rs.next()) {
+	                java.sql.Date done = rs.getDate("done_on");
+	                entries.add(new String[] {
+	                    rs.getString("task_type"),
+	                    rs.getDate("due_date").toString(),
+	                    done == null ? "" : done.toString()
+	                });
+	            }
+	        }
+	    }
+
+	    return entries;
 	}
 }

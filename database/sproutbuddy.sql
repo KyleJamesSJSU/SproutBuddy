@@ -98,6 +98,8 @@ CREATE TABLE user_plants (
     watering_interval_days INT,
     last_watered DATE,
     notes TEXT,
+    light_override VARCHAR(50) NULL,   -- optional per-plant sunshine label
+    water_override VARCHAR(50) NULL,   -- optional per-plant water label
  
     FOREIGN KEY (user_id)
         REFERENCES users(user_id)

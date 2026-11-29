@@ -17,6 +17,11 @@ public class UserPlant {
     private LocalDate lastWatered;
     private String notes;
 
+    // Optional per-plant overrides of the species' sunshine and water
+    // labels (null means "use the species default").
+    private String lightOverride;
+    private String waterOverride;
+
     // Associated plant species information
     private PlantSpecies species;
 
@@ -124,6 +129,22 @@ public class UserPlant {
 
     public void setNotes(String notes) {
         this.notes = notes;
+    }
+
+    public String getLightOverride() {
+        return lightOverride;
+    }
+
+    public void setLightOverride(String lightOverride) {
+        this.lightOverride = lightOverride;
+    }
+
+    public String getWaterOverride() {
+        return waterOverride;
+    }
+
+    public void setWaterOverride(String waterOverride) {
+        this.waterOverride = waterOverride;
     }
 
     public PlantSpecies getSpecies() {

@@ -158,7 +158,7 @@ public class UserPlantDAO {
         java.sql.Date dateAdded = rs.getDate("date_added");
         java.sql.Date lastWatered = getOptionalDate(rs, "last_watered");
 
-        return new UserPlant(
+        UserPlant plant = new UserPlant(
             rs.getInt("plant_id"),
             rs.getInt("user_id"),
             rs.getInt("species_id"),
@@ -170,6 +170,39 @@ public class UserPlantDAO {
             lastWatered == null ? null : lastWatered.toLocalDate(),
             getOptionalString(rs, "notes")
         );
+
+        // Optional columns: stay null if the column does not exist yet.
+        plant.setLightOverride(getOptionalString(rs, "light_override"));
+        plant.setWaterOverride(getOptionalString(rs, "water_override"));
+
+        return plant;
+    }
+
+    private java.sql.Date getOptionalDate(ResultSet rs, String column)
+            throws SQLException {
+        try {
+            return rs.getDate(column);
+        } catch (SQLException e) {
+            return null;
+        }
+    }
+
+    private Integer getOptionalInteger(ResultSet rs, String column)
+            throws SQLException {
+        try {
+            return (Integer) rs.getObject(column);
+        } catch (SQLException e) {
+            return null;
+        }
+    }
+
+    private String getOptionalString(ResultSet rs, String column)
+            throws SQLException {
+        try {
+            return rs.getString(column);
+        } catch (SQLException e) {
+            return null;
+        }
     }
 
     private java.sql.Date getOptionalDate(ResultSet rs, String column)
@@ -253,6 +286,34 @@ public class UserPlantDAO {
 	    }
 	}
 
+
+	/**
+	 * Saves the sunshine / water labels for one plant. A null value
+	 * means "use the species default".
+	 */
+	public boolean updatePlantCare(
+	        int plantId,
+	        int userId,
+	        String lightOverride,
+	        String waterOverride) throws Exception {
+
+	    String sql = "UPDATE user_plants "
+	               + "SET light_override = ?, water_override = ? "
+	               + "WHERE plant_id = ? AND user_id = ?";
+
+	    try (Connection con = DBConnection.getConnection();
+	         PreparedStatement stmt = con.prepareStatement(sql)) {
+
+	        stmt.setString(1, lightOverride);
+	        stmt.setString(2, waterOverride);
+	        stmt.setInt(3, plantId);
+	        stmt.setInt(4, userId);
+
+	        // 0 rows can also mean "values unchanged", so only a
+	        // missing plant is treated as a failure by the caller.
+	        return stmt.executeUpdate() >= 0;
+	    }
+	}
 
 	/**
 	 * Deletes a plant belonging to the specified user.

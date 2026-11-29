@@ -995,3 +995,93 @@ a.btn {
 
 .mark-done:hover,
 .mark-done:focus-visible { background: var(--primary-hover); }
+
+/* =====================================================
+   Final polish (small fixes, no layout changes)
+   ===================================================== */
+
+/* Links styled as buttons: centre the text and drop the underline,
+   so they line up exactly like the <button class="btn"> ones. */
+a.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    text-align: center;
+    text-decoration: none;
+}
+
+a.btn.btn-block {
+    display: flex;
+    width: 100%;
+}
+
+/* Cancel / Save buttons side by side: keep the labels on one line. */
+.form-actions .btn {
+    padding: 0 14px;
+    white-space: nowrap;
+}
+
+/* Gentle press feedback on buttons */
+.btn {
+    transition: background 0.15s ease, transform 0.1s ease;
+}
+
+.btn:active {
+    transform: translateY(1px);
+}
+
+.edit-btn,
+.cal-nav button {
+    transition: filter 0.15s ease;
+}
+
+.edit-btn:hover,
+.cal-nav button:hover:not(:disabled) {
+    filter: brightness(0.95);
+}
+
+/* Slightly stronger section labels on the plant page */
+.pill {
+    font-weight: 600;
+}
+
+/* Calendar: soften the harsh black grid lines */
+.calendar {
+    border-top-color: var(--line);
+    border-left-color: var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.dow,
+.cell {
+    border-right-color: var(--line);
+    border-bottom-color: var(--line);
+}
+
+/* Detail pills: a little breathing room before the next block */
+.detail-pill {
+    cursor: default;
+}
+
+/* Plant page: one reminder per row, status pill on the right */
+.reminder-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 16px;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+}
+
+.reminder-row p { margin: 0; }
+.reminder-row .detail-label { margin: 0 0 2px; font-weight: 600; }
+
+.reminder-row .detail-pill {
+    flex: 0 0 auto;
+    width: auto;
+    padding: 6px 14px;
+    font-size: 0.8rem;
+}
