@@ -149,6 +149,60 @@
         [hidden] {
             display: none !important;
         }
+        /* Reminders header */
+		.reminder-header {
+		    display: flex;
+		    align-items: center;
+		    justify-content: space-between;
+		    gap: 16px;
+		    margin-bottom: 20px;
+		}
+		
+		.reminder-header h2 {
+		    margin: 0;
+		    font-size: 22px;
+		    font-weight: 700;
+		}
+		
+		/* Circular Add Reminder button */
+		.add-reminder-btn {
+		    width: 48px;
+		    height: 48px;
+		    min-width: 48px;
+		
+		    display: flex;
+		    align-items: center;
+		    justify-content: center;
+		
+		    border: none;
+		    border-radius: 50%;
+		
+		    background-color: var(--accent);
+		    color: var(--text);
+		
+		    font-size: 32px;
+		    font-weight: 400;
+		    line-height: 1;
+		
+		    cursor: pointer;
+		
+		    transition: background-color 0.2s ease,
+		                transform 0.2s ease;
+		}
+		
+		.add-reminder-btn:hover {
+		    filter: brightness(0.95);
+		    transform: scale(1.05);
+		}
+		
+		.add-reminder-btn:active {
+		    transform: scale(0.95);
+		}
+		
+		.add-reminder-btn:focus-visible {
+		    outline: 3px solid var(--text);
+		    outline-offset: 3px;
+		}
     </style>
 </head>
 
@@ -311,11 +365,73 @@
         <!-- =====================================
              REMINDERS TAB
              ===================================== -->
-
         <div class="panel"
-             id="panel-reminders"
-             role="tabpanel"
-             aria-labelledby="tab-reminders">
+			   id="panel-reminders"
+			   role="tabpanel"
+			   aria-labelledby="tab-reminders">
+
+        <div class="reminder-header">
+		    <h2>My Reminders</h2>
+		
+		    <button type="button"
+		            class="add-reminder-btn"
+		            aria-label="Add Reminder"
+		            title="Add Reminder"
+		            onclick="document.getElementById('addReminderForm').hidden =
+		                !document.getElementById('addReminderForm').hidden">
+		        +
+		    </button>
+		</div>
+		
+		<div id="addReminderForm" hidden
+		     style="margin: 20px 0; padding: 20px; background: #f0f8f1; border-radius: 12px;">
+		
+		    <h3>Create a Reminder</h3>
+		
+		    <form method="post"
+		          action="<%= contextPath %>/reminders">
+		
+		        <input type="hidden" name="action" value="add">
+		
+		        <input type="hidden"
+		               name="csrfToken"
+		               value="<%= escapeHtml(reminderCsrf) %>">
+		
+		        <label for="reminderPlant">Select Plant</label>
+		        <select id="reminderPlant" name="plantId" required
+		                style="display:block; width:100%; margin:8px 0 16px; padding:10px;">
+		            <% for (UserPlant plant : plants) { %>
+		                <option value="<%= plant.getPlantId() %>">
+		                    <%= escapeHtml(plant.getNickname()) %>
+		                </option>
+		            <% } %>
+		        </select>
+		
+		        <label for="reminderType">Care Activity</label>
+		        <select id="reminderType" name="taskType" required
+		                style="display:block; width:100%; margin:8px 0 16px; padding:10px;">
+		            <option value="water">Water</option>
+		            <option value="fertilize">Fertilize</option>
+		            <option value="prune">Prune</option>
+		            <option value="repot">Repot</option>
+		            <option value="mist">Mist</option>
+		        </select>
+		
+		        <label for="reminderDate">Reminder Date</label>
+		        <input type="date"
+		               id="reminderDate"
+		               name="dueDate"
+		               min="<%= today %>"
+		               required
+		               style="display:block; width:100%; margin:8px 0 16px; padding:10px; box-sizing:border-box;">
+		
+		        <button type="submit" class="btn"
+		                <%= plants.isEmpty() ? "disabled" : "" %>>
+		            Save Reminder
+		        </button>
+		
+		    </form>
+		</div>
 
             <% if (careTasks.isEmpty()) { %>
 
@@ -424,10 +540,14 @@
                                     <%= escapeHtml(task.getCommonName()) %>
                                 </span>
                                 <span class="reminder-due">
-                                    Every <%= task.getIntervalDays() %>
-                                    <%= task.getIntervalDays() == 1 ? "day" : "days" %>
-                                    &middot;
-                                    <%= dueText %>
+                                    <% if (task.getIntervalDays() > 0) { %>
+    									Every <%= task.getIntervalDays() %>
+    									<%= task.getIntervalDays() == 1 ? "day" : "days" %>
+    									&middot;
+									<% } else { %>
+									    Custom reminder &middot;
+									<% } %>
+									<%= dueText %>
                                 </span>
                             </span>
 
