@@ -3,6 +3,7 @@ package sproutbuddy.servlet;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
+import java.time.LocalDate;
 
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
@@ -64,15 +65,59 @@ public class ReminderServlet extends HttpServlet {
         }
 
         try {
-            careTaskDAO.completeTask(Integer.parseInt(request.getParameter("taskId")), user.getId());
-        } catch (NumberFormatException exception) {
-            response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Invalid care task.");
-            return;
+            String action = request.getParameter("action");
+
+            if ("add".equals(action)) {
+
+                int plantId = Integer.parseInt(
+                    request.getParameter("plantId")
+                );
+
+                String taskType = request.getParameter("taskType");
+
+                if (taskType == null ||
+                    !java.util.Arrays.asList(
+                        "water", "fertilize", "prune", "repot", "mist"
+                    ).contains(taskType)) {
+                    response.sendError(400, "Invalid care activity.");
+                    return;
+                }
+
+                LocalDate dueDate = LocalDate.parse(
+                    request.getParameter("dueDate")
+                );
+
+                if (dueDate.isBefore(LocalDate.now())) {
+                    response.sendError(400, "Due date cannot be in the past.");
+                    return;
+                }
+
+                careTaskDAO.addCustomReminder(
+                    user.getId(),
+                    plantId,
+                    taskType,
+                    dueDate
+                );
+
+            } else if (action == null || "complete".equals(action)) {
+
+                careTaskDAO.completeTask(
+                    Integer.parseInt(request.getParameter("taskId")),
+                    user.getId()
+                );
+
+            } else {
+                response.sendError(400, "Invalid reminder action.");
+                return;
+            }
+
         } catch (IllegalArgumentException exception) {
-            // Task not found or already completed (for example a double click).
-            // Nothing to do; just show the up-to-date list.
+            response.sendError(400, "Invalid reminder information.");
+            return;
         } catch (Exception exception) {
-            throw new ServletException("Unable to complete care reminder.", exception);
+            throw new ServletException(
+                "Unable to process reminder.", exception
+            );
         }
 
         response.sendRedirect(request.getContextPath() + "/garden#reminders");

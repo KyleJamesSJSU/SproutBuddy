@@ -12,10 +12,10 @@ public class CareTaskDAO {
     public List<CareTask> getOpenTasksForUser(int userId) throws Exception {
         List<CareTask> tasks = new ArrayList<>();
         String sql = "SELECT t.task_id, p.nickname, s.common_name, t.task_type, "
-                + "t.due_date, ct.interval_days FROM care_tasks t "
+        		+ "t.due_date, COALESCE(ct.interval_days, 0) AS interval_days FROM care_tasks t "
                 + "JOIN user_plants p ON p.plant_id = t.plant_id "
                 + "JOIN plant_species s ON s.species_id = p.species_id "
-                + "JOIN care_templates ct ON ct.species_id = p.species_id "
+                + "LEFT JOIN care_templates ct ON ct.species_id = p.species_id "
                 + "AND ct.task_type = t.task_type "
                 + "WHERE p.user_id = ? AND t.completed_at IS NULL "
                 + "ORDER BY t.due_date, p.nickname, t.task_type";
@@ -64,13 +64,13 @@ public class CareTaskDAO {
 	    String sql =
 	        "SELECT t.task_id, p.nickname, "
 	      + "s.common_name, t.task_type, "
-	      + "t.due_date, ct.interval_days "
+	      + "t.due_date, COALESCE(ct.interval_days, 0) AS interval_days "
 	      + "FROM care_tasks t "
 	      + "JOIN user_plants p "
 	      + "ON p.plant_id = t.plant_id "
 	      + "JOIN plant_species s "
 	      + "ON s.species_id = p.species_id "
-	      + "JOIN care_templates ct "
+	      + "LEFT JOIN care_templates ct "
 	      + "ON ct.species_id = p.species_id "
 	      + "AND ct.task_type = t.task_type "
 	      + "WHERE t.plant_id = ? "
@@ -144,5 +144,29 @@ public class CareTaskDAO {
 	    }
 
 	    return entries;
+	}
+	public void addCustomReminder(
+	        int userId,
+	        int plantId,
+	        String taskType,
+	        java.time.LocalDate dueDate) throws Exception {
+
+	    String sql =
+	        "INSERT INTO care_tasks (plant_id, task_type, due_date) "
+	      + "SELECT plant_id, ?, ? FROM user_plants "
+	      + "WHERE plant_id = ? AND user_id = ?";
+
+	    try (Connection con = DBConnection.getConnection();
+	         PreparedStatement stmt = con.prepareStatement(sql)) {
+
+	        stmt.setString(1, taskType);
+	        stmt.setDate(2, java.sql.Date.valueOf(dueDate));
+	        stmt.setInt(3, plantId);
+	        stmt.setInt(4, userId);
+
+	        if (stmt.executeUpdate() != 1) {
+	            throw new IllegalArgumentException("Plant not found.");
+	        }
+	    }
 	}
 }
